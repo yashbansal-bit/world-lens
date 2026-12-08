@@ -139,6 +139,7 @@ const countries = [
 ];
 
 const regions = ["All regions", "Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
+const countryNames = ["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 let activeRegion = "All regions";
 let saved = new Set();
 let selectedCountry = null;
@@ -383,26 +384,13 @@ async function answerQuestion(question) {
   }
 
   try {
-    const response = await fetch("https://restcountries.com/v3.1/all?fields=name,capital,region,subregion,population,area,languages,currencies,unMember");
+    const dynamicName = countryNames.find(name => text.includes(name.toLowerCase()));
+    if (!dynamicName) throw new Error("No country named");
+    const wikiName = encodeURIComponent(dynamicName.replace(/ /g, "_"));
+    const response = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiName}`);
     if (response.ok) {
-      const allCountries = await response.json();
-      const dynamicMatch = allCountries.find(item => {
-        const common = item.name?.common?.toLowerCase();
-        const official = item.name?.official?.toLowerCase();
-        return (common && text.includes(common)) || (official && text.includes(official));
-      });
-      if (dynamicMatch) {
-        const name = dynamicMatch.name.common;
-        const capital = dynamicMatch.capital?.join(", ") || "not available";
-        const population = dynamicMatch.population?.toLocaleString("en-US") || "not available";
-        const area = dynamicMatch.area ? `${dynamicMatch.area.toLocaleString("en-US")} km²` : "not available";
-        const languages = dynamicMatch.languages ? Object.values(dynamicMatch.languages).join(", ") : "not available";
-        if (/capital/.test(text)) return `The capital of ${name} is ${capital}.`;
-        if (/population|people/.test(text)) return `${name} has approximately ${population} people.`;
-        if (/area|size|big/.test(text)) return `${name} covers about ${area}.`;
-        if (/language|speak/.test(text)) return `Languages in ${name} include ${languages}.`;
-        return `${name} is in ${dynamicMatch.region || "a global region"}, with a capital at ${capital}, population of approximately ${population}, area of ${area}, and languages including ${languages}.`;
-      }
+      const summary = await response.json();
+      return `${summary.title}: ${summary.extract}`;
     }
   } catch {
     // Keep the existing local guide response.

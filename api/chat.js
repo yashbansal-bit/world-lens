@@ -10,51 +10,25 @@ export default async function handler(req, res) {
   const prompt = String(message).slice(0, 1200);
   if (!prompt) return res.status(400).json({ error: "A message is required" });
 
-  let countryData = country;
-  if (!countryData) {
+  const countryNames = ["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Costa Rica","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Republic of the Congo","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
+
+  const words = prompt.toLowerCase();
+  const detectedName = country?.name || countryNames.find(name => words.includes(name.toLowerCase()));
+  let countrySummary = null;
+  if (detectedName) {
     try {
-      const countriesResponse = await fetch("https://restcountries.com/v3.1/all?fields=name,capital,region,subregion,population,area,languages,currencies,flags,maps,unMember");
-      if (countriesResponse.ok) {
-        const countries = await countriesResponse.json();
-        const words = prompt.toLowerCase();
-        countryData = countries.find(item => {
-          const common = item.name?.common?.toLowerCase();
-          const official = item.name?.official?.toLowerCase();
-          return (common && words.includes(common)) || (official && words.includes(official));
-        });
-      }
+      const wikiName = encodeURIComponent(detectedName.replace(/ /g, "_"));
+      const wikiResponse = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiName}`);
+      if (wikiResponse.ok) countrySummary = await wikiResponse.json();
     } catch {
-      // Continue with the model and app context if the country dataset is unavailable.
+      // Continue with the model or a clear fallback.
     }
   }
 
-  let dataContext = countryData ? JSON.stringify(countryData) : null;
-  if (countryData?.name?.common) {
-    dataContext = JSON.stringify({
-      name: countryData.name.common,
-      officialName: countryData.name.official,
-      capital: countryData.capital,
-      region: countryData.region,
-      subregion: countryData.subregion,
-      population: countryData.population,
-      area: countryData.area,
-      languages: countryData.languages,
-      currencies: countryData.currencies,
-      unMember: countryData.unMember
-    });
-  }
-
+  let dataContext = countrySummary ? `Verified overview from Wikipedia: ${countrySummary.extract}` : null;
   if (!process.env.OPENAI_API_KEY) {
-    if (countryData?.name?.common) {
-      const name = countryData.name.common;
-      const capital = countryData.capital?.join(", ") || "not available";
-      const population = countryData.population?.toLocaleString("en-US") || "not available";
-      const area = countryData.area ? `${countryData.area.toLocaleString("en-US")} km²` : "not available";
-      const languages = countryData.languages ? Object.values(countryData.languages).join(", ") : "not available";
-      const region = countryData.region || "not available";
-      return res.status(200).json({
-        answer: `${name} is in ${region}. Its capital is ${capital}; its population is approximately ${population}; its area is ${area}; and its main languages include ${languages}.`
-      });
+    if (countrySummary?.title) {
+      return res.status(200).json({ answer: `${countrySummary.title}: ${countrySummary.extract}` });
     }
     return res.status(200).json({
       answer: "Atlas can discuss all 195 countries. Add OPENAI_API_KEY in Vercel for extended explanations, history, policy analysis, and policy briefs."
