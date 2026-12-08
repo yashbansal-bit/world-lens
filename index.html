@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>World Lens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">W</div>
+          <span>World Lens</span>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="explore">
+            <span class="nav-icon">◎</span><span>Explore</span>
+          </button>
+          <button class="nav-item" data-view="saved">
+            <span class="nav-icon">♡</span><span>Saved countries</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+        <p class="sidebar-label">REGIONS</p>
+        <div class="region-list" id="regionList"></div>
+
+        <div class="sidebar-bottom">
+          <button class="about-button" id="aboutButton">About this project</button>
+        </div>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="viewEyebrow">EXPLORE THE WORLD</p>
+            <h1 id="viewTitle">Discover a country</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="searchInput" type="search" placeholder="Search countries" autocomplete="off" />
+            </label>
+            <button class="account-button" id="accountButton" aria-label="Sign in">
+              <span class="account-dot">A</span>
+              <span id="accountLabel">Sign in</span>
+            </button>
+            <button class="chat-toggle" id="chatToggle" aria-label="Open country guide">
+              <span>✦</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="country-grid" id="countryGrid"></div>
+
+        <section class="detail-panel" id="detailPanel" aria-live="polite"></section>
+      </section>
+
+      <aside class="chat-panel" id="chatPanel" aria-label="Country guide">
+        <div class="chat-header">
+          <div>
+            <div class="chat-avatar">✦</div>
+            <div>
+              <strong>Atlas</strong>
+              <p><span class="status-dot"></span> Country guide</p>
+            </div>
+          </div>
+          <button class="close-chat" id="closeChat" aria-label="Close chat">×</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="message bot">Hi! Ask me about a country, its culture, geography, economy, or history.</div>
+        </div>
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button>How big is Japan?</button>
+          <button>Tell me about Brazil</button>
+          <button>Which country is known for its pyramids?</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Ask about a country..." autocomplete="off" />
+          <button type="submit" aria-label="Send message">↑</button>
+        </form>
+      </aside>
+    </main>
+
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+        <p class="eyebrow">ABOUT THE PROJECT</p>
+        <h2 id="modalTitle">Learning about our world</h2>
+        <p>World Lens is a humanities project that makes country facts, cultures, and histories easy to explore. Atlas is a simple guide that answers questions using the information included in this app.</p>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="accountModal" hidden>
+      <div class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+        <button class="modal-close" id="accountModalClose" aria-label="Close">×</button>
+        <div class="account-brand">W</div>
+        <p class="eyebrow">WORLD LENS ACCOUNT</p>
+        <h2 id="accountTitle">Continue your exploration</h2>
+        <p class="account-copy">Save countries, keep study notes, and return to Atlas conversations.</p>
+        <button class="google-button" id="googleSignIn">
+          <span class="google-g">G</span>
+          <span>Continue with Google</span>
+        </button>
+        <p class="account-note" id="accountNote">Google sign-in requires Vercel OAuth configuration.</p>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
