@@ -15,7 +15,7 @@ const countries = [
     tensions: "Relations with China and South Korea, territorial disputes, demographic decline, energy dependence, and disaster vulnerability.",
     topics: ["Shinto and Buddhism", "Samurai history", "Meiji modernization", "Population aging", "Regional security"],
     brief: "Japan should address demographic decline and labor shortages while strengthening disaster resilience, energy security, innovation, and regional diplomacy.",
-    image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/jp.png"
   },
   {
     name: "Brazil", region: "South America", capital: "Brasília", population: "203 million",
@@ -33,7 +33,7 @@ const countries = [
     tensions: "Amazon deforestation, Indigenous land rights, unequal wealth, drug-related violence, and pressures between economic growth and conservation.",
     topics: ["Amazon", "Afro-Brazilian history", "Urban inequality", "Indigenous peoples", "Democratic development"],
     brief: "Brazil must connect Amazon protection with Indigenous rights and sustainable livelihoods while addressing inequality, public security, and infrastructure.",
-    image: "https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/br.png"
   },
   {
     name: "Italy", region: "Europe", capital: "Rome", population: "59 million",
@@ -51,7 +51,7 @@ const countries = [
     tensions: "North-south economic inequality, migration across the Mediterranean, public debt, regional autonomy, and climate impacts on coasts.",
     topics: ["Roman history", "Renaissance", "Catholicism", "Migration", "Regional identity"],
     brief: "Italy should combine sustainable tourism and cultural protection with digital modernization, northern-southern economic integration, and Mediterranean migration cooperation.",
-    image: "https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/it.png"
   },
   {
     name: "Egypt", region: "Africa", capital: "Cairo", population: "112 million",
@@ -69,7 +69,7 @@ const countries = [
     tensions: "Nile water security, regional conflict, urban unemployment, population growth, and pressure on public resources.",
     topics: ["Ancient Egypt", "Arab and African identity", "Islam and Coptic Christianity", "Nile diplomacy", "Modern revolution"],
     brief: "Egypt should expand productive jobs and water-efficient agriculture while protecting cultural heritage and strengthening cooperation over Nile and regional security.",
-    image: "https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/eg.png"
   },
   {
     name: "India", region: "Asia", capital: "New Delhi", population: "1.43 billion",
@@ -82,7 +82,7 @@ const countries = [
     tensions: "Border disputes with China and Pakistan, Himalayan water security, regional inequality, and sensitive relations around language and religion.",
     topics: ["Ancient civilizations", "Religious diversity", "Caste", "Federalism", "Demographic change"],
     brief: "India's central policy challenge is sustaining rapid growth while expanding quality education, healthcare, clean energy, and infrastructure across a highly diverse federal system.",
-    image: "https://images.unsplash.com/photo-1524498250077-390f9e378fc0?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/in.png"
   },
   {
     name: "Kenya", region: "Africa", capital: "Nairobi", population: "55 million",
@@ -95,7 +95,7 @@ const countries = [
     tensions: "Election-related division, drought and land pressure, wildlife-human conflict, and management of the Tana and Nile River systems.",
     topics: ["Wildlife", "Indigenous and ethnic diversity", "Swahili coast", "Climate", "East African integration"],
     brief: "Kenya should balance wildlife protection and tourism revenue with drought resilience, fair distribution of devolved public services, and urban employment.",
-    image: "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/ke.png"
   },
   {
     name: "France", region: "Europe", capital: "Paris", population: "68 million",
@@ -108,7 +108,7 @@ const countries = [
     tensions: "Integration and secularism, overseas territory relations, migration, agricultural policy, and differences over European strategic independence.",
     topics: ["Enlightenment", "Revolution", "Secularism", "European Union", "Colonial legacies"],
     brief: "France's policy priorities include reconciling social cohesion and secularism, accelerating the green transition, and preserving influence within a changing Europe.",
-    image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/fr.png"
   },
   {
     name: "Australia", region: "Oceania", capital: "Canberra", population: "26 million",
@@ -121,7 +121,7 @@ const countries = [
     tensions: "Indigenous treaty and land issues, wildfire and drought risks, Great Barrier Reef protection, migration policy, and regional security.",
     topics: ["Aboriginal culture", "Colonial history", "Ecology", "Migration", "Pacific relations"],
     brief: "Australia should integrate Indigenous knowledge, climate adaptation, ecological protection, and inclusive constitutional reform with its economic and regional priorities.",
-    image: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/au.png"
   },
   {
     name: "Canada", region: "North America", capital: "Ottawa", population: "40 million",
@@ -134,7 +134,7 @@ const countries = [
     tensions: "Indigenous land rights and reconciliation, Arctic sovereignty, provincial-federal relations, housing costs, immigration capacity, and energy transition.",
     topics: ["Indigenous nations", "Bilingualism", "Immigration", "Arctic policy", "Federalism"],
     brief: "Canada's policy challenge is delivering affordable housing and public services while advancing reconciliation, Arctic stewardship, and a credible clean-energy transition.",
-    image: "https://images.unsplash.com/photo-1503614472-8c93d3e1a9cb?auto=format&fit=crop&w=900&q=80"
+    image: "https://flagcdn.com/w640/ca.png"
   }
 ];
 
