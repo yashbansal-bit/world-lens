@@ -362,7 +362,7 @@ function addMessage(text, sender) {
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-function answerQuestion(question) {
+async function answerQuestion(question) {
   const text = question.toLowerCase();
   if (/hello|hi\b|hey/.test(text)) return "Hello! You can ask me about countries, capitals, population, geography, culture, or history.";
   if (/which country.*pyramid|egypt/.test(text)) return "Egypt is famous for the pyramids of Giza and ancient Egyptian civilization.";
@@ -380,6 +380,32 @@ function answerQuestion(question) {
     if (/topic|culture|religion|economy/.test(text)) return `${found.name} can be studied through these topics: ${(found.topics || ["culture", "history", "geography", "economy"]).join(", ")}. ${found.description}`;
     if (/focus|known|culture|history|econom/.test(text)) return `${found.name} is especially known for ${found.focus}. ${found.description}`;
     return `${found.name} — capital: ${found.capital}; population: ${found.population}; area: ${found.area}. ${found.description}`;
+  }
+
+  try {
+    const response = await fetch("https://restcountries.com/v3.1/all?fields=name,capital,region,subregion,population,area,languages,currencies,unMember");
+    if (response.ok) {
+      const allCountries = await response.json();
+      const dynamicMatch = allCountries.find(item => {
+        const common = item.name?.common?.toLowerCase();
+        const official = item.name?.official?.toLowerCase();
+        return (common && text.includes(common)) || (official && text.includes(official));
+      });
+      if (dynamicMatch) {
+        const name = dynamicMatch.name.common;
+        const capital = dynamicMatch.capital?.join(", ") || "not available";
+        const population = dynamicMatch.population?.toLocaleString("en-US") || "not available";
+        const area = dynamicMatch.area ? `${dynamicMatch.area.toLocaleString("en-US")} km²` : "not available";
+        const languages = dynamicMatch.languages ? Object.values(dynamicMatch.languages).join(", ") : "not available";
+        if (/capital/.test(text)) return `The capital of ${name} is ${capital}.`;
+        if (/population|people/.test(text)) return `${name} has approximately ${population} people.`;
+        if (/area|size|big/.test(text)) return `${name} covers about ${area}.`;
+        if (/language|speak/.test(text)) return `Languages in ${name} include ${languages}.`;
+        return `${name} is in ${dynamicMatch.region || "a global region"}, with a capital at ${capital}, population of approximately ${population}, area of ${area}, and languages including ${languages}.`;
+      }
+    }
+  } catch {
+    // Keep the existing local guide response.
   }
 
   if (/capital/.test(text)) return "Try asking: “What is the capital of Japan?”";
@@ -410,7 +436,7 @@ document.querySelector("#chatForm").addEventListener("submit", event => {
     } catch {
       // Use the built-in guide when the preview is not running through Vercel.
     }
-    addMessage(answerQuestion(question), "bot");
+    addMessage(await answerQuestion(question), "bot");
   }, 350);
 });
 

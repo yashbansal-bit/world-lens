@@ -10,14 +10,60 @@ export default async function handler(req, res) {
   const prompt = String(message).slice(0, 1200);
   if (!prompt) return res.status(400).json({ error: "A message is required" });
 
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return res.status(200).json({
-      answer: `${country ? `${country.name}: ` : ""}Atlas is connected to the local humanities guide. Add OPENAI_API_KEY in Vercel to enable generated answers.`
+  let countryData = country;
+  if (!countryData) {
+    try {
+      const countriesResponse = await fetch("https://restcountries.com/v3.1/all?fields=name,capital,region,subregion,population,area,languages,currencies,flags,maps,unMember");
+      if (countriesResponse.ok) {
+        const countries = await countriesResponse.json();
+        const words = prompt.toLowerCase();
+        countryData = countries.find(item => {
+          const common = item.name?.common?.toLowerCase();
+          const official = item.name?.official?.toLowerCase();
+          return (common && words.includes(common)) || (official && words.includes(official));
+        });
+      }
+    } catch {
+      // Continue with the model and app context if the country dataset is unavailable.
+    }
+  }
+
+  let dataContext = countryData ? JSON.stringify(countryData) : null;
+  if (countryData?.name?.common) {
+    dataContext = JSON.stringify({
+      name: countryData.name.common,
+      officialName: countryData.name.official,
+      capital: countryData.capital,
+      region: countryData.region,
+      subregion: countryData.subregion,
+      population: countryData.population,
+      area: countryData.area,
+      languages: countryData.languages,
+      currencies: countryData.currencies,
+      unMember: countryData.unMember
     });
   }
 
-  const system = `You are Atlas, a factual humanities country guide. Answer clearly and avoid invented claims. Cover geography, history, culture, society, economy, public policy, and political tensions. Keep answers concise and suitable for a student project. ${country ? `The selected country is ${country.name}. Its data: ${JSON.stringify(country)}` : "Ask for the country name when needed."}`;
+  if (!process.env.OPENAI_API_KEY) {
+    if (countryData?.name?.common) {
+      const name = countryData.name.common;
+      const capital = countryData.capital?.join(", ") || "not available";
+      const population = countryData.population?.toLocaleString("en-US") || "not available";
+      const area = countryData.area ? `${countryData.area.toLocaleString("en-US")} km²` : "not available";
+      const languages = countryData.languages ? Object.values(countryData.languages).join(", ") : "not available";
+      const region = countryData.region || "not available";
+      return res.status(200).json({
+        answer: `${name} is in ${region}. Its capital is ${capital}; its population is approximately ${population}; its area is ${area}; and its main languages include ${languages}.`
+      });
+    }
+    return res.status(200).json({
+      answer: "Atlas can discuss all 195 countries. Add OPENAI_API_KEY in Vercel for extended explanations, history, policy analysis, and policy briefs."
+    });
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  const system = `You are Atlas, a factual humanities country guide that knows about every country. Answer clearly and distinguish verified facts from disputed or sensitive claims. Cover geography, history, culture, society, economy, public policy, major events, and political tensions. Keep answers concise, educational, source-aware, and suitable for a student project. ${dataContext ? `Country data: ${dataContext}` : "Identify the country named in the question before answering."}`;
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
