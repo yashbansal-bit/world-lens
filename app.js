@@ -355,17 +355,29 @@ modalBackdrop.addEventListener("click", event => {
 const chatMessages = document.querySelector("#chatMessages");
 const chatInput = document.querySelector("#chatInput");
 
-function addMessage(text, sender) {
+function addMessage(text, sender, source = null) {
   const message = document.createElement("div");
   message.className = `message ${sender}`;
   message.textContent = text;
+  if (source) {
+    const sourceLink = document.createElement("a");
+    sourceLink.href = source;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener";
+    sourceLink.textContent = "Source";
+    sourceLink.style.display = "block";
+    sourceLink.style.marginTop = "8px";
+    message.appendChild(sourceLink);
+  }
   chatMessages.appendChild(message);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 async function answerQuestion(question) {
   const text = question.toLowerCase();
-  if (/hello|hi\b|hey/.test(text)) return "Hello! You can ask me about countries, capitals, population, geography, culture, or history.";
+  if (/^(hi|hello|hey|good (morning|afternoon|evening))[!.,\s]*$/.test(text)) {
+    return "Hello! I am Atlas. Ask me about any country, compare countries, or ask a general knowledge question.";
+  }
   if (/which country.*pyramid|egypt/.test(text)) return "Egypt is famous for the pyramids of Giza and ancient Egyptian civilization.";
 
   const found = countries.find(country => text.includes(country.name.toLowerCase()));
@@ -418,7 +430,7 @@ document.querySelector("#chatForm").addEventListener("submit", event => {
       });
       if (response.ok) {
         const data = await response.json();
-        addMessage(data.answer, "bot");
+        addMessage(data.answer, "bot", data.source);
         return;
       }
     } catch {

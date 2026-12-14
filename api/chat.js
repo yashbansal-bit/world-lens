@@ -27,11 +27,68 @@ export default async function handler(req, res) {
 
   let dataContext = countrySummary ? `Verified overview from Wikipedia: ${countrySummary.extract}` : null;
   if (!process.env.OPENAI_API_KEY) {
-    if (countrySummary?.title) {
-      return res.status(200).json({ answer: `${countrySummary.title}: ${countrySummary.extract}` });
+    if (/^(hi|hello|hey|good (morning|afternoon|evening))[!.,\s]*$/i.test(prompt)) {
+      return res.status(200).json({
+        answer: "Hello! I am Atlas. Ask me about any country, compare countries, or ask a general knowledge question."
+      });
     }
+
+    const comparisonNames = countryNames.filter(name => words.includes(name.toLowerCase()));
+    if (/compare|difference|versus|\bvs\.?\b/i.test(prompt) && comparisonNames.length >= 2) {
+      const summaries = [];
+      for (const name of comparisonNames.slice(0, 4)) {
+        try {
+          const response = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g, "_"))}`
+          );
+          if (response.ok) {
+            const summary = await response.json();
+            summaries.push(`${name}: ${summary.extract}`);
+          }
+        } catch {}
+      }
+      if (summaries.length >= 2) {
+        return res.status(200).json({ answer: `Comparison:\n\n${summaries.join("\n\n")}` });
+      }
+    }
+
+    if (countrySummary?.title) {
+      return res.status(200).json({
+        answer: `${countrySummary.title}: ${countrySummary.extract}`,
+        source: countrySummary.content_urls?.desktop?.page || null
+      });
+    }
+
+    try {
+      const searchResponse = await fetch(
+        `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srsearch=${encodeURIComponent(prompt)}&srlimit=3`
+      );
+      if (searchResponse.ok) {
+        const searchData = await searchResponse.json();
+        const result = searchData.query?.search?.[0];
+        if (result) {
+          const summaryResponse = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(result.title.replace(/ /g, "_"))}`
+          );
+          if (summaryResponse.ok) {
+            const summary = await summaryResponse.json();
+            return res.status(200).json({
+              answer: `${summary.title}: ${summary.extract}`,
+              source: summary.content_urls?.desktop?.page || null
+            });
+          }
+        }
+      }
+    } catch {}
+
+    if (/^(what|who|when|where|why|how)\b/i.test(prompt)) {
+      return res.status(200).json({
+        answer: "I could not verify a concise answer in the reference sources available to Atlas. Please add more detail or name a country or topic."
+      });
+    }
+
     return res.status(200).json({
-      answer: "Atlas can discuss all 195 countries. Add OPENAI_API_KEY in Vercel for extended explanations, history, policy analysis, and policy briefs."
+      answer: "I can help with country information, history, geography, culture, comparisons, and general factual research. Please add more detail to your question."
     });
   }
 
