@@ -42,7 +42,15 @@ export default async (request) => {
     if (search.ok) {
       const searchData = await search.json();
       const summaries = [];
-      for (const result of (searchData.query?.search || []).slice(0, 3)) {
+      const promptWords = prompt.toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 3);
+      const rankedResults = (searchData.query?.search || []).slice().sort((a, b) => {
+        const aTitle = a.title.toLowerCase();
+        const bTitle = b.title.toLowerCase();
+        const aMatches = promptWords.filter(word => aTitle.includes(word)).length;
+        const bMatches = promptWords.filter(word => bTitle.includes(word)).length;
+        return bMatches - aMatches;
+      });
+      for (const result of rankedResults.slice(0, 3)) {
         const summaryResponse = await fetch(
           `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(result.title.replace(/ /g, "_"))}`
         );
