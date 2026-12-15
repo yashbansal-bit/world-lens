@@ -359,6 +359,7 @@ modalBackdrop.addEventListener("click", event => {
 
 const chatMessages = document.querySelector("#chatMessages");
 const chatInput = document.querySelector("#chatInput");
+const chatHistory = [];
 
 function addMessage(text, sender, source = null) {
   const message = document.createElement("div");
@@ -425,17 +426,23 @@ document.querySelector("#chatForm").addEventListener("submit", event => {
   const question = chatInput.value.trim();
   if (!question) return;
   addMessage(question, "user");
+  chatHistory.push({ role: "user", text: question });
   chatInput.value = "";
   window.setTimeout(async () => {
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: question, country: selectedCountry })
+        body: JSON.stringify({
+          message: question,
+          country: selectedCountry,
+          history: chatHistory.slice(-10, -1)
+        })
       });
       if (response.ok) {
         const data = await response.json();
         addMessage(data.answer, "bot", data.source);
+        chatHistory.push({ role: "assistant", text: data.answer });
         return;
       }
     } catch {

@@ -14,6 +14,15 @@ export default async (request) => {
   }
 
   const prompt = String(body.message || "").trim().slice(0, 1200);
+  const history = Array.isArray(body.history)
+    ? body.history
+        .filter(item => item && typeof item.text === "string")
+        .slice(-10)
+        .map(item => ({
+          role: item.role === "assistant" ? "assistant" : "user",
+          content: item.text.slice(0, 1200)
+        }))
+    : [];
   if (!prompt) {
     return new Response(JSON.stringify({ error: "A message is required" }), {
       status: 400,
@@ -84,8 +93,21 @@ export default async (request) => {
         messages: [
           {
             role: "system",
-            content: `You are Atlas, a helpful general-purpose AI assistant and global knowledge guide. Answer every legitimate question directly, including questions unrelated to countries. Use complete, accurate knowledge and explain complex topics clearly. Distinguish facts from opinions, cite the supplied reference when useful, and ask a clarifying question only when the request is genuinely ambiguous. Do not say the topic is outside your scope. ${sourceContext}`
+            content: `You are Atlas, a capable general-purpose AI assistant and global knowledge guide.
+
+Requirements:
+- Answer every legitimate question directly and thoroughly.
+- Use your full knowledge across countries, history, politics, science, technology, mathematics, literature, coding, and everyday life.
+- Be accurate. Separate verified facts from uncertainty and avoid invented details.
+- Explain complex topics clearly, with examples and concise structure when useful.
+- Maintain context from the conversation and answer follow-up questions naturally.
+- For controversial or disputed topics, present relevant viewpoints fairly.
+- Cite the supplied reference only when it genuinely supports the answer.
+- Never claim that a topic is beyond your capabilities or respond with setup instructions.
+
+Reference context:${sourceContext || " No external reference was retrieved."}`
           },
+          ...history,
           { role: "user", content: prompt }
         ]
       })
