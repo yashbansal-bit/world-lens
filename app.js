@@ -315,6 +315,11 @@ document.querySelector("#closeChat").addEventListener("click", () => chatPanel.c
 
 const accountModal = document.querySelector("#accountModal");
 document.querySelector("#accountButton").addEventListener("click", () => {
+  const accountLabel = document.querySelector("#accountLabel");
+  if (accountLabel.textContent !== "Sign in") {
+    window.location.href = "/api/auth/logout";
+    return;
+  }
   accountModal.hidden = false;
 });
 document.querySelector("#accountModalClose").addEventListener("click", () => {
@@ -337,7 +342,7 @@ async function loadAccount() {
       document.querySelector("#accountModal").hidden = true;
     }
   } catch {
-    // The static preview can run without Vercel serverless APIs.
+    // The static preview can run without serverless authentication APIs.
   }
 }
 
