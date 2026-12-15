@@ -23,6 +23,31 @@ export default async (request) => {
 
   const apiKey = process.env.NETLIFY_AI_GATEWAY_KEY || process.env.OPENAI_API_KEY;
   const apiBaseUrl = process.env.OPENAI_BASE_URL || process.env.NETLIFY_AI_GATEWAY_URL;
+
+  let sourceContext = "";
+  let sourceUrl = null;
+  try {
+    const search = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srsearch=${encodeURIComponent(prompt)}&srlimit=3`
+    );
+    if (search.ok) {
+      const searchData = await search.json();
+      const summaries = [];
+      for (const result of (searchData.query?.search || []).slice(0, 3)) {
+        const summaryResponse = await fetch(
+          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(result.title.replace(/ /g, "_"))}`
+        );
+        if (!summaryResponse.ok) continue;
+        const summary = await summaryResponse.json();
+        summaries.push(`${summary.title}: ${summary.extract}`);
+        sourceUrl ||= summary.content_urls?.desktop?.page || null;
+      }
+      if (summaries.length) {
+        sourceContext = `\n\nReference summaries:\n${summaries.join("\n\n")}`;
+      }
+    }
+  } catch {}
+
   if (!apiKey) {
     if (/^(hi|hello|hey|good (morning|afternoon|evening))[!.,\s]*$/i.test(prompt)) {
       return jsonResponse("Hello! I am Atlas. Ask me about any country, compare countries, or ask a general knowledge question.");
@@ -59,7 +84,7 @@ export default async (request) => {
         messages: [
           {
             role: "system",
-            content: "You are Atlas, a helpful general-purpose AI assistant and global knowledge guide. Answer any question the user asks, including questions unrelated to countries, as accurately and helpfully as possible. For country, policy, history, geography, science, mathematics, technology, and current-events questions, be factual and cite reliable sources when possible. Distinguish facts from opinions and explain complex topics in simple language."
+            content: `You are Atlas, a helpful general-purpose AI assistant and global knowledge guide. Answer every legitimate question directly, including questions unrelated to countries. Use complete, accurate knowledge and explain complex topics clearly. Distinguish facts from opinions, cite the supplied reference when useful, and ask a clarifying question only when the request is genuinely ambiguous. Do not say the topic is outside your scope. ${sourceContext}`
           },
           { role: "user", content: prompt }
         ]
@@ -75,7 +100,10 @@ export default async (request) => {
     }
 
     const data = await response.json();
-    return jsonResponse(data.choices?.[0]?.message?.content || "I could not generate a response.");
+    return jsonResponse(
+      data.choices?.[0]?.message?.content || "I could not generate a response.",
+      sourceUrl
+    );
   } catch {
     return new Response(JSON.stringify({ error: "Atlas could not reach the model service" }), {
       status: 500,
