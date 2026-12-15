@@ -56,7 +56,6 @@ export default async (request) => {
       },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-6.1-sol",
-        temperature: 0.4,
         messages: [
           {
             role: "system",
